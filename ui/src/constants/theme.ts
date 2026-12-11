@@ -1,5 +1,6 @@
 import { computed, reactive } from 'vue'
-import defaultThemeImage from '@/assets/login-theme/default.png'
+// FredKI: Fred-Foto als Standardbild der Anmeldeseite
+import defaultThemeImage from '@/assets/login-theme/fredki-default.jpg'
 import greenThemeImage from '@/assets/login-theme/green.png'
 import orangeThemeImage from '@/assets/login-theme/orange.png'
 import purpleThemeImage from '@/assets/login-theme/purple.png'
@@ -26,16 +27,16 @@ export const DEFAULT_THEME_SETTING = reactive({
   icon: '',
   loginLogo: '',
   loginImage: '',
-  title: 'MaxKB',
+  title: 'FredKI',
   slogan: computed(() => t('layout.slogan')),
   theme: DEFAULT_THEME_COLOR,
 })
 
 export const DEFAULT_PLATFORM_SETTING = {
   showUserManual: true,
-  userManualUrl: 'https://docs.fit2cloud.com/maxkb/',
+  userManualUrl: 'https://team.lernsteine.com/index.php/apps/collectives/p/tzyo6b3wTdaCocN/Dokumentation-zu-FredKI-8/',
   showForum: true,
   forumUrl: 'https://bbs.fit2cloud.com/c/mk/11',
   showProject: true,
-  projectUrl: 'https://github.com/1Panel-dev/MaxKB',
+  projectUrl: 'https://github.com/lernsteine/FredKI',
 }
