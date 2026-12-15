@@ -120,6 +120,7 @@
     "title": "Wissensdatenbank exportieren",
     "documentsExcel": "Dokumente als Excel exportieren",
     "documentsZip": "Dokumente als ZIP exportieren",
+    "imagesZip": "Bilder als ZIP exportieren",
     "includeSourceFiles": "Quelldateien einschließen",
     "sourceFilesDescription": "Originaldateien in die ZIP-Datei aufnehmen, damit die Dateizuordnungen beim Import automatisch wiederhergestellt werden. Nicht ankreuzen, um nur den Text zu exportieren."
   },
