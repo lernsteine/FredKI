@@ -6,66 +6,79 @@
   },
   "simple": {
     "label": "Einfacher Agent",
-    "shortLabel": "Einfach",
+    "shortLabel": "EINFACH",
     "createTitle": "Einfachen Agenten erstellen",
-    "description": "Schnell einen Agenten mit Grundfunktionen über Formulareinstellungen erstellen."
+    "description": "Schnell einen Agenten mit grundlegenden Funktionen über Formulareinstellungen erstellen."
   },
   "advanced": {
     "label": "Erweiterter Agent",
-    "shortLabel": "Erweitert",
+    "shortLabel": "WORKFLOW",
     "createTitle": "Erweiterten Agenten erstellen",
-    "description": "Funktionsreiche Agenten mit komplexer Logik im Low-Code-Editor per Drag-and-drop erstellen."
+    "description": "Funktionsreiche Agenten mit komplexer Logik über einen Low-Code-Drag-and-Drop-Editor erstellen."
   },
   "fields": {
     "name": {
       "placeholder": "Agentennamen eingeben",
-      "requiredMessage": "Agent-Name ist erforderlich"
+      "requiredMessage": "Agentenname ist erforderlich"
     },
     "description": {
-      "placeholder": "Beschreiben Sie Einsatzzweck und Ziel des Agenten, z. B. ein XXX-Assistent, der Fragen zur Nutzung von XXX beantwortet"
+      "placeholder": "Beschreiben Sie die Anwendungsfälle und den Zweck des Agenten, z. B. ein XXX-Assistent, der Fragen zur Nutzung des XXX-Produkts beantwortet"
     }
   },
   "template": {
     "label": "Vorlage",
-    "blank": "Leer beginnen",
+    "blank": "Von Grund auf starten",
     "assistant": {
-      "label": "Assistent für Wissensfragen",
-      "description": "Beantwortet Benutzerfragen mit Informationen aus der Wissensdatenbank.",
-      "emptyReply": "Leider wurde in der Wissensdatenbank nichts Passendes gefunden. Bitte geben Sie mehr Details an.",
-      "workflowDescription": "Passende Inhalte zur Benutzerfrage aus der Wissensdatenbank abrufen und dem KI-Modell als Referenz geben",
+      "label": "Wissens-Frage-Antwort-Assistent",
+      "description": "Benutzerfragen anhand von Informationen aus dem Wissen beantworten.",
+      "emptyReply": "Leider wurde im Wissen kein relevanter Inhalt gefunden. Bitte geben Sie weitere Details an.",
+      "workflowDescription": "Relevante Wissens Inhalte basierend auf der Benutzerfrage als Referenzmaterial für das KI-Modell abrufen",
       "userPrompt": "Bekannte Informationen:\n{knowledgeReference}\nFrage:\n{questionReference}"
     }
   },
   "copy": {
-    "title": "Agent kopieren"
+    "title": "Agenten kopieren"
   },
   "status": {
-    "unpublished": "Nicht veröffentlicht",
+    "unpublished": "Unveröffentlicht",
     "published": "Veröffentlicht",
     "onPortal": "Gelistet"
   },
-  "publishTime": "Veröffentlicht am",
+  "publishTime": "Veröffentlichungszeit",
   "actions": {
-    "chat": "Chat"
+    "chat": "Chatten"
   },
   "portal": {
-    "add": "Zum Portal hinzufügen",
-    "remove": "Aus dem Portal entfernen",
-    "addSuccess": "Erfolgreich zum Portal hinzugefügt",
-    "removeSuccess": "Erfolgreich aus dem Portal entfernt"
+    "up": "Zum Portal hinzufügen",
+    "upButton": "Hinzufügen",
+    "category": "Kategorie",
+    "editCategory": "Portal-Kategorien bearbeiten",
+    "batchEditSuccess": "Portal-Kategorien für {count} Agenten gespeichert | Portal-Kategorien für {count} Agent gespeichert | Portal-Kategorien für {count} Agenten gespeichert",
+    "batchEditResult": "Portal-Kategorien für {successCount} Agenten gespeichert; fehlgeschlagen: {failedCount} | Portal-Kategorien für {successCount} Agent gespeichert; fehlgeschlagen: {failedCount} | Portal-Kategorien für {successCount} Agenten gespeichert; fehlgeschlagen: {failedCount}",
+    "batchUpSuccess": "{count} Agenten zum Portal hinzugefügt | {count} Agent zum Portal hinzugefügt | {count} Agenten zum Portal hinzugefügt",
+    "batchUpResult": "{successCount} Agenten zum Portal hinzugefügt; fehlgeschlagene Agenten: {failedCount} | {successCount} Agent zum Portal hinzugefügt; fehlgeschlagene Agenten: {failedCount} | {successCount} Agenten zum Portal hinzugefügt; fehlgeschlagene Agenten: {failedCount}",
+    "down": "Aus Portal entfernen",
+    "downConfirmTitle": "Agenten entlisten: {name}?",
+    "downConfirmContent": "Dieser Agent wird aus dem Portal entfernt und alle zugehörigen Kategorien werden gelöscht.",
+    "downButton": "Entfernen",
+    "batchDownConfirmTitle": "Die {count} ausgewählten Agenten aus dem Portal entfernen? | Den {count} ausgewählten Agenten aus dem Portal entfernen? | Die {count} ausgewählten Agenten aus dem Portal entfernen?",
+    "batchDownSuccess": "{count} Agenten aus dem Portal entfernt | {count} Agent aus dem Portal entfernt | {count} Agenten aus dem Portal entfernt",
+    "batchDownResult": "{successCount} Agenten aus dem Portal entfernt; fehlgeschlagene Agenten: {failedCount} | {successCount} Agent aus dem Portal entfernt; fehlgeschlagene Agenten: {failedCount} | {successCount} Agenten aus dem Portal entfernt; fehlgeschlagene Agenten: {failedCount}",
+    "upSuccess": "Erfolgreich zum Portal hinzugefügt",
+    "downSuccess": "Erfolgreich aus dem Portal entfernt"
   },
   "export": {
     "skills": "Als Skills exportieren",
-    "agent": "Agent exportieren",
+    "agent": "Agenten exportieren",
     "baseUrl": {
       "label": "Zugriffs-URL eingeben",
-      "description": "URL eingeben, über die der Agent FredKI erreicht, z. B. http://192.168.1.10:8080",
-      "invalidMessage": "URL mit http:// oder https:// eingeben"
+      "description": "Geben Sie die URL ein, über die der Agent auf MaxKB zugreift, z. B. http://192.168.1.10:8080",
+      "invalidMessage": "Geben Sie eine URL ein, die mit http:// oder https:// beginnt"
     }
   },
   "delete": {
-    "title": "Agent löschen: {name}?",
-    "batchTitle": "{count} ausgewählten Agenten löschen? | {count} ausgewählte Agenten löschen?"
+    "title": "Agenten löschen: {name}?",
+    "batchTitle": "Den {count} ausgewählten Agenten löschen? | Die {count} ausgewählten Agenten löschen?"
   },
   "messages": {
     "missingWorkspace": "Dem Agenten fehlen Informationen zum Arbeitsbereich"
