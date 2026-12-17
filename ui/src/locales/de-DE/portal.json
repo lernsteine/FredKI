@@ -1,34 +1,47 @@
 {
   "label": "Portal",
-  "title": "Zugriffseinstellungen des Portals",
+  "title": "Portal-Zugriffseinstellungen",
+  "applicationCategory": {
+    "title": "Agenten-Kategorien",
+    "categoryName": "Kategorie",
+    "relatedApplications": "Zugehörige Agenten",
+    "createCategory": "Kategorie erstellen",
+    "quickCreateCategory": "Kategorie schnell erstellen",
+    "categoryPlaceholder": "Kategorie eingeben",
+    "batchPlaceholder": "Kategorien eingeben, eine pro Zeile, insgesamt bis zu 20 Kategorien",
+    "createSuccess": "{count} Kategorien erfolgreich erstellt | {count} Kategorie erfolgreich erstellt | {count} Kategorien erfolgreich erstellt",
+    "deleteTitle": "Kategorie löschen: {name}?",
+    "deleteDescription": "Diese Kategorie ist mit {count} Agenten verknüpft. Beim Löschen werden diese Verknüpfungen entfernt. Bitte vorsichtig vorgehen! | Diese Kategorie ist mit {count} Agent verknüpft. Beim Löschen wird diese Verknüpfung entfernt. Bitte vorsichtig vorgehen! | Diese Kategorie ist mit {count} Agenten verknüpft. Beim Löschen werden diese Verknüpfungen entfernt. Bitte vorsichtig vorgehen!",
+    "empty": "Noch keine Kategorien. Sie können bis zu {max} Kategorien erstellen, um die Agentenliste im Portal zu filtern."
+  },
   "loginTitle": "Portal-Anmeldung",
   "name": {
-    "default": "Agentenportal",
-    "placeholder": "Portalnamen eingeben",
-    "requiredMessage": "Portalname ist erforderlich"
+    "default": "Agenten-Portal",
+    "placeholder": "Portal-Namen eingeben",
+    "requiredMessage": "Portal-Name ist erforderlich"
   },
   "access": {
     "title": "Zugriffseinstellungen",
     "web": {
-      "label": "Webzugriff",
-      "description": "Zugriff auf die Portalseite über ihre URL erlauben"
+      "label": "Web-Zugriff",
+      "description": "Zugriff auf die Portal-Seite über ihre URL erlauben"
     },
     "agentApi": {
-      "label": "Chat-API für Agenten",
-      "description": "Chat-Benutzern erlauben, mit ihrem API-Schlüssel über die API mit Agenten zu chatten"
+      "label": "Agent-Chat-API",
+      "description": "Chat-Benutzern erlauben, mit ihren API-Schlüsseln über die API mit Agenten zu chatten"
     },
     "agentMcp": {
-      "label": "MCP-Dienst für Agenten",
-      "description": "Chat-Benutzern erlauben, mit ihrem API-Schlüssel MCP-Dienste von Agenten aufzurufen"
+      "label": "Agent-MCP-Dienst",
+      "description": "Chat-Benutzern erlauben, mit ihren API-Schlüsseln Agent-MCP-Dienste aufzurufen"
     },
     "knowledgeMcp": {
-      "label": "MCP-Dienst für Wissensdatenbanken",
-      "description": "Chat-Benutzern erlauben, mit ihrem API-Schlüssel MCP-Dienste für die Wissenssuche aufzurufen"
+      "label": "Wissens-MCP-Dienst",
+      "description": "Chat-Benutzern erlauben, mit ihren API-Schlüsseln MCP-Dienste für den Wissensabruf aufzurufen"
     }
   },
   "cors": {
     "title": "CORS-Einstellungen",
-    "placeholder": "Erlaubte Ursprünge eingeben. Wenn aktiviert und leer, sind alle Ursprünge erlaubt.\nEin Ursprung pro Zeile, zum Beispiel:\nhttp://127.0.0.1:5678\nhttps://dataease.io"
+    "placeholder": "Erlaubte Origins eingeben. Wenn aktiviert und leer gelassen, sind alle Origins erlaubt.\nEinen Origin pro Zeile eingeben, zum Beispiel:\nhttp://127.0.0.1:5678\nhttps://dataease.io"
   },
   "selectApplicationTitle": "Agent auswählen",
   "noMatchingApplications": "Keine passenden Agenten",
@@ -36,5 +49,5 @@
   "noDescription": "Noch keine Beschreibung",
   "clearConversations": "Chats löschen",
   "clearAllDescription": "Der Chat-Verlauf aller Agenten wird gelöscht. Dies kann nicht rückgängig gemacht werden.",
-  "clearApplicationTitle": "Gesamten Chat-Verlauf dieses Agenten löschen?"
+  "clearApplicationTitle": "Gesamten Chat-Verlauf für diesen Agenten löschen?"
 }
