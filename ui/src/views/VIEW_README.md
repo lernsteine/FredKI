@@ -94,7 +94,15 @@
   表单按类型打开，关闭动画后卸载具体表单；编辑、启停成功局部更新。
   工具商店列表由页面加载，卡片和版本更新按钮不重复查询。
 - 智能体的 Workspace 卡片与 System 资源列表复用门户上下架和导出 Action；门户入口按 `is_portal`
-  显示“上架到门户／从门户下架”，通过当前范围 API 保存，成功后按响应更新列表局部状态，失败保留原状态。
+  显示“上架到门户／从门户下架”，通过当前范围 API 保存，成功后刷新列表以同步门户状态和关联分类 ID，失败保留原状态。
+  `application/application-card/action-dropdown/` 下的 `portal-status-action/` 负责上下架，`edit-portal-category-action/` 负责编辑上架分类。
+  两个目录各自包含单项与批量操作，统一从 `action-dropdown/index.ts` 导出。
+  上架和编辑分类共用 `application/components/PortalCategoryDialog.vue`，支持多选和搜索，上架时默认不选。
+  弹窗内部在每次打开时加载分类选项，搜索在前端匹配；Action 负责提交。空分类不阻断上架，空选择提交 `category_ids: []`，提交失败保留选择。
+  Workspace 与 System 已上架智能体共用 `EditPortalCategoryAction` 编辑分类，从列表行的 `category_ids` 回显到同一弹窗，不单独查询已关联分类；通过传入的范围 API 保存完整分类集合后刷新列表，System 保留当前分页和筛选；清空分类不改变上架状态。
+  Workspace 批量上架使用 `BatchPortalUpAction`，沿用现有批量选择，不增加数量上限；打开时固定所选 ID，分类默认不选，提交全部所选 ID 和分类集合。结果使用 toast：全部成功提示已上架数量，存在失败项时提示已上架数量及失败智能体数量，不展示结果弹窗；收到结果后退出批量选择并刷新列表，请求失败保留选择。
+  Workspace 批量下架使用 `BatchPortalDownAction`，通过 `MsgConfirm` 确认所选数量后提交全部所选 ID；由后台跳过无需下架的项，结果提示和列表刷新沿用批量上架方式，取消或请求失败保留原选择。
+  Workspace 批量编辑分类使用 `BatchEditPortalCategoryAction`，共用分类弹窗，默认不选且不查询当前关联；保存时提交全部所选 ID 和完整分类集合，允许空分类，不新增数量限制或覆盖说明。结果提示和列表刷新沿用批量上架方式，请求失败保留草稿。
   未上架时仅 `is_publish` 为 true 才显示并允许上架；已上架时保留下架入口，下架不修改发布状态。
   导出使用二级菜单，包含“导出为 Skills”和“导出智能体”；Skills 当前调用 mock 接口并明确提示
   尚未生成文件，智能体沿用现有文件导出。
@@ -543,6 +551,7 @@ Chat／Portal 的历史侧栏首次查询使用列表骨架；`ReverseInfiniteSc
   会话装配在 conversation-panel，列表 Store 不感知 Router；门户复用 chat 装配，保留各智能体最近会话分组。
   账户菜单位于 `conversation-panel/left-sidebar/account-menu/index.vue`，单应用与门户共用；调用 Chat Auth Store 的 `logout()`，接口成功后清理当前场景并重新导航；认证由守卫接管。
   同目录的 `UserPwdDialog.vue` 修改当前对话用户密码，`ApiKeyDialog.vue` 展示门户地址及用户唯一 API Key，支持复制完整密钥和重新生成；密钥在界面中仅显示末四位。
+  `ShareHistoryDrawer.vue` 展示当前用户的分享记录，支持按摘要搜索、滚动分页、打开分享页、复制和删除链接。单应用查询当前智能体，门户可切换智能体，未选定时默认展示首个可用智能体的分享记录。
   门户首页默认进入全部智能体列表，不自动选择智能体；没有当前智能体时不查询其信息／会话、禁用输入，无可用智能体显示空态。
   全部智能体与选择抽屉复用卡片，抽屉每次打开重新查询，搜索状态独立。
   门户历史侧栏仅展示有历史的智能体；对话总数不超过 20 条时展示全部，超过 20 条时每个智能体展示最近 5 条，
