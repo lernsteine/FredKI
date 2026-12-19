@@ -163,7 +163,7 @@ POST 提交 `{ names: string[] }`，返回 `created_count`、`skipped_count`；�
 PUT `/portal/category/{id}` 提交 `{ name }`，DELETE 同路径删除分类；两者返回 boolean。
 PUT `/portal/category/sort` 提交 `category_id`、`target_category_id`、`position: 'before' | 'after'`，返回 boolean。
 分类总数上限要求为 20；当前后台仅限制单次创建数量，总量校验仍待后台补齐。
-后台暂无批量删除分类接口，不声明虚构端点。
+批量删除 PUT `/portal/category/batch_delete`，提交 `{ id_list: string[] }`，返回 boolean；ID 数组非空，最多 20 项。
 
 ### 当前账号语言
 
@@ -248,6 +248,10 @@ Action、Drawer 或 Dialog。复用方直接使用 `typeof XxxApi` 约束完整 
 `system/shared-resources/model.ts` 同样提供 `getModelListWithShared(query)`，沿用
 `/system/shared/model` 查询共享模型，为每项标记 `source: 'shared'`；不查询工作空间模型。
 共享工作流、代码生成和默认模型设置统一调用此方法，模型管理继续使用 `getModelList`。
+
+System 资源管理下，提示词、工作流 AI 和工具代码生成查询模型选项时传入 `for_generation: true`。
+服务端按当前用户的模型调用权限筛选，传入 `workspace_id` 时还会检查该工作空间的共享模型授权。
+节点配置等其他用途沿用原查询。生成接口会再次校验所选模型。
 
 ### 资源选择查询
 
