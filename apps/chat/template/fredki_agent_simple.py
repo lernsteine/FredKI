@@ -1,16 +1,15 @@
-# coding=utf-8
 """
-    @project: FredKI
-    @Author: LERNSTEINE®
-    @file: fredki_agent_simple.py
-    @date: 2026/12/23
-    @desc: FredKI-Anpassungen für einfache Agenten, getrennt vom MaxKB-Code.
+@project: FredKI
+@Author: LERNSTEINE®
+@file: fredki_agent_simple.py
+@date: 2026/12/23
+@desc: FredKI-Anpassungen für einfache Agenten, getrennt vom MaxKB-Code.
 
-    MaxKB baut den Workflow eines einfachen Agenten in chat/template/agent_simple.py.
-    Diese Datei bleibt unverändert (damit „Sync fork“ ohne Konflikte läuft). FredKI
-    ruft den MaxKB-Baustein auf und passt das Ergebnis danach an:
-    - Schutz vor leeren Prompts (z. B. aus v2 übernommene Agenten ohne Frageoptimierungs-Prompt)
-    - deutsche Namen der Workflow-Schritte und passende Verweise ({{Start.question}} usw.)
+MaxKB baut den Workflow eines einfachen Agenten in chat/template/agent_simple.py.
+Diese Datei bleibt unverändert (damit „Sync fork“ ohne Konflikte läuft). FredKI
+ruft den MaxKB-Baustein auf und passt das Ergebnis danach an:
+- Schutz vor leeren Prompts (z. B. aus v2 übernommene Agenten ohne Frageoptimierungs-Prompt)
+- deutsche Namen der Workflow-Schritte und passende Verweise ({{Start.question}} usw.)
 """
 
 import copy
