@@ -256,7 +256,7 @@ AI 对话、意图识别、问题优化、参数提取、图片理解、视频�
 
 ### 检索范围
 
-知识库检索与文档标签检索的范围区块使用 `component/node-search-scope/index.vue` 的 `NodeSearchScope`。
+知识库检索、文档标签检索与知识库工具的范围区块使用 `component/node-search-scope/index.vue` 的 `NodeSearchScope`。
 组件通过 `formData` 接收 `NodeSearchScopeData`、通过 `selectedKnowledge` 接收包含 ID 回退的
 知识库快照，`nodeModel` 仅用于变量选择和浮层锚点保护。`update` 提交范围字段的局部变更，
 `update:knowledge` 提交选择或移除后的知识库列表；节点保留快照、关联 ID 和不可见关联的清理逻辑。
@@ -347,20 +347,25 @@ LLM 节点的工具声明由 `llm-node/component/ToolsSetting.vue` 维护，导�
 `ToolParameterDialog.vue` 编辑，抽屉检查重名后更新草稿，工具提交后才写回节点。
 工具参数沿用 OpenAI 类型名称，不复用工具输入参数的 `int` / `dict` 协议；取消不修改原配置。
 
-AI 对话节点的 `component/resource-setting` 仅渲染技能卡片内的 MCP、工具、Skills 和智能体分组，
+AI 对话节点的 `component/resource-setting` 渲染技能卡片内的 MCP、工具、Skills、智能体和知识库分组，
 各分组直接在入口使用 `MkCollapse`，普通列表区直接维护，仅选择弹窗独立封装。
+确认新增资源或更新自定义 MCP 服务后，自动展开对应分组，其他分组保持原状态。取消、仅移除资源或未更改选择时不改变展开状态。
 工具和 Skills 的添加入口复用 `SelectToolDialog`，智能体入口使用 `SelectApplicationDialog`；
 资源选择弹窗从 System 资源管理路由读取所属工作空间，简易智能体与 AI 对话节点共用此流程。
 System 共享资源不展示智能体分组，也不挂载智能体选择弹窗。
+知识库分组位于智能体下方，复用 `SelectKnowledgeDialog` 添加关联知识库。
+AI 对话节点和简易智能体通过 `setting` 和 `update` 读写 `skill_knowledge_ids` 和 `skill_knowledge_list`。
+知识库直接从保存的关联列表回显，缺少详情时显示 ID。
+简易智能体的技能区字段与独立知识库设置分开，见[简易智能体设置](../views/VIEW_README.md#简易智能体设置)。
 技能区沿用上层注入的 `resourceScope`，在 Workspace 共享画布隐藏添加入口和对应弹窗，保留已选资源的回显。
-Skills 仅查询 SKILL 类型，选择器排除当前路由对应的智能体或工具。确认后只更新执行用的
+Skills 仅查询 SKILL 类型，选择器排除当前路由对应的智能体或工具。工具、Skills 和智能体选择确认后只更新关联的
 ID 数组，不在节点中保存回显快照；节点加载时清除旧数据遗留的 `tool_list`、`skill_tool_list`、
 `application_list`。取消不更新节点。
 标题、输出执行过程开关与 `mk-white-card` 由节点入口维护。组件通过 `setting`
 读取资源配置、通过 `update` 提交局部变更；资源选项由 Props 传入，未接入数据源时默认为空数组。
-回显按 ID 先查资源选项，再查本组件内记住的弹窗返回结果（不写入节点），都缺失时显示 ID。
+工具、Skills 和智能体按 ID 先查资源选项，再查本组件内记住的弹窗返回结果（不写入节点），都缺失时显示 ID。
 
-AI 对话节点的回显选项来自工作流 Store。`getToolList` / `getSkillToolList`
+AI 对话节点的工具和智能体选项来自工作流 Store。`getToolList` / `getSkillToolList`
 通过各范围的 `getAllTool` 查询自有工具和 Skills（Workspace 带根目录 `folder_id`，System 资源管理带
 `workspace_id`，空间未就绪时返回空数组）；`getSharedToolList` / `getSharedSkillToolList` 通过
 `getAllSharedTool` 查询共享目录，仅 Workspace 的专业版和企业版提供，其余返回空数组。
@@ -402,6 +407,15 @@ AI 对话、图片理解、视频理解及同类入口复用 `component/Thinking
 新节点和旧节点缺失该字段时初始化为空数组；启用图片上传后可选择开始节点的“图片”变量。
 运行时复用多模态检索，支持上传图片的向量或混合检索，并保留检索范围、停用文档及重新回答的分段排除条件；
 未选图片或引用值为空时沿用文本检索。图片查询需要支持图片向量化的模型，不支持关键词检索。
+
+知识库工具节点直接调用 AI 对话节点知识库技能的四个函数（`search_knowledge`、`search_keywords`、
+`read_paragraph`、`read_context`）。参数定义集中在节点的 `constant.ts`，须与后端
+`knowledge_tool_node/impl/` 各函数的 `params` 一致。`node_data.params` 按参数名保存 `{ source, value }`，
+`source` 为 `referencing` 或 `custom`；切换函数时重新生成参数。该节点供智能体调用，只输出 `result`（文本），
+执行详情仅保存精简后的副本。`result` 附带检索状态、翻页和下一步提示；参数有误等智能体可自行纠正的错误
+以 `error:` 开头写入 `result`，节点不失败，数据库等系统故障仍使节点失败。检索范围复用 `NodeSearchScope`，自定义范围必选知识库，
+引用知识库或文档列表时对四个函数同样生效。
+`search_knowledge` 的 `query` 与 `image_list` 均选填，都为空时节点不报错，仅在 `result` 返回提示。该节点未接入 AI 生成。
 
 文档内容提取、多路召回和文档标签检索节点使用统一的节点标题、`mk-gray-card`、表单必填标记与
 `MkIcon`。多路召回的参数设置按钮与弹窗封装在节点 `component/SearchSetting.vue`，通过

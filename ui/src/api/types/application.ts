@@ -1,7 +1,7 @@
 /** Workspace 智能体列表及其卡片共用的业务类型。 */
 
 import type { Dict } from './common'
-import type { KnowledgeItem } from './knowledge'
+import type { KnowledgeItem, SkillKnowledge } from './knowledge'
 import type { DefaultModelSettingPayload } from './model'
 import type { WorkflowStoreTemplate } from './workflow-template'
 import type LogicFlow from '@logicflow/core'
@@ -95,7 +95,6 @@ export interface ApplicationApiKeyEnable extends ApplicationApiKeyEnablePayload 
 }
 
 export interface ApplicationDetail extends Omit<ApplicationFormPayload, 'desc'> {
-  // TODO：接口待联调 已关联的门户分类ID
   category_ids?: string[]
   /** 详情接口返回的主模型 ID。 */
   model?: string | null
@@ -131,7 +130,6 @@ export interface ApplicationCleanTimePayload {
   file_clean_time: number
 }
 
-// TODO：接口待联调 xinxinwu
 /** 智能体上架分类参数。 */
 export interface ApplicationPortalCategoryPayload {
   category_ids: string[]
@@ -191,6 +189,8 @@ export interface ApplicationFormPayload {
   application_enable?: boolean
   application_ids?: string[]
   skill_tool_ids?: string[]
+  skill_knowledge_ids?: string[]
+  skill_knowledge_list?: SkillKnowledge[]
   mcp_output_enable?: boolean
   work_flow_template?: Record<string, unknown>
   long_term_enable?: boolean

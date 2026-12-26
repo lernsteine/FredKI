@@ -4338,6 +4338,10 @@ msgid "Unpublish from Portal"
 msgstr "从门户下架"
 
 #: apps/common/auth/constants/operate_constants.py:85
+msgid "Edit portal categories"
+msgstr "编辑上架分类"
+
+#: apps/common/auth/constants/operate_constants.py:85
 msgid "Password verification"
 msgstr "密码验证"
 
@@ -4434,6 +4438,10 @@ msgstr "密码和确认密码不一致"
 #: apps/common/constants/exception_code_constants.py:44
 msgid "The nickname is already registered"
 msgstr "姓名已注册"
+
+#: apps/common/constants/exception_code_constants.py:46
+msgid "The new password cannot be the same as the default password"
+msgstr "新密码不能与默认密码相同"
 
 #: apps/common/event/__init__.py:35
 msgid "The download process was interrupted, please try again"
@@ -16584,6 +16592,9 @@ msgstr "取消门户分类与智能体的关联"
 msgid "All"
 msgstr "全部"
 
+msgid "Get workspace portal category options"
+msgstr "获取工作空间门户分类选项"
+
 msgid "Modify application portal categories"
 msgstr "修改应用上架分类"
 
@@ -16604,3 +16615,6 @@ msgstr "成功数量"
 
 msgid "Failed count"
 msgstr "失败数量"
+
+msgid "query and image_list cannot both be empty"
+msgstr "query 和 image_list 不能同时为空"

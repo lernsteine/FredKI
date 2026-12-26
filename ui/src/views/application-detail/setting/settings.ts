@@ -1,6 +1,6 @@
 /** 简易智能体设置草稿与 v2 详情字段的回填。 */
 import { cloneDeep } from 'lodash'
-import type { ApplicationDetail, ApplicationFormPayload, KnowledgeItem, ToolItem } from '@/api/types'
+import type { ApplicationDetail, ApplicationFormPayload, KnowledgeItem, SkillKnowledge, ToolItem } from '@/api/types'
 import { t } from '@/locales'
 
 export interface ModelSetting extends Record<string, unknown> {
@@ -31,6 +31,8 @@ export interface ApplicationSettings extends ApplicationFormPayload {
   application_ids: string[]
   tool_ids: string[]
   skill_tool_ids: string[]
+  skill_knowledge_ids: string[]
+  skill_knowledge_list: SkillKnowledge[]
   mcp_tool_ids: string[]
   mcp_source: 'custom' | 'referencing'
   mcp_servers: string
@@ -90,6 +92,8 @@ export function createSettings(detail?: ApplicationDetail): ApplicationSettings 
     application_ids: [],
     tool_ids: [],
     skill_tool_ids: [],
+    skill_knowledge_ids: [],
+    skill_knowledge_list: [],
     mcp_tool_ids: [],
     model_params_setting: {},
     stt_model_id: '',
@@ -134,6 +138,8 @@ export function createSettings(detail?: ApplicationDetail): ApplicationSettings 
     tts_model_id: detail.tts_model ?? detail.tts_model_id ?? '',
     long_term_model_id: detail.long_term_model ?? detail.long_term_model_id ?? '',
     long_term_trigger_type: detail.long_term_trigger_type === 'SCHEDULED' ? 'SCHEDULED' : 'ROUND',
+    skill_knowledge_ids: Array.isArray(detail.skill_knowledge_ids) ? [...detail.skill_knowledge_ids] : [],
+    skill_knowledge_list: Array.isArray(detail.skill_knowledge_list) ? cloneDeep(detail.skill_knowledge_list) : [],
     model_setting: { ...defaults.model_setting, ...cloneDeep(detail.model_setting) },
     knowledge_setting: {
       ...defaults.knowledge_setting,

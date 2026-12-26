@@ -165,6 +165,9 @@ export interface KnowledgeWorkflowStoreResponse {
 /** 知识库召回测试的检索模式。 */
 export type KnowledgeSearchMode = (typeof KNOWLEDGE_SEARCH_MODE)[keyof typeof KNOWLEDGE_SEARCH_MODE]
 
+/** 随技能配置保存的知识库信息，用于名称、图标回显和向量模型筛选。 */
+export type SkillKnowledge = Pick<KnowledgeItem, 'id'> & Partial<Pick<KnowledgeItem, 'embedding_model_id' | 'name' | 'type'>>
+
 /** 召回测试使用的已上传图片。 */
 export interface KnowledgeHitTestImage {
   file_id: string

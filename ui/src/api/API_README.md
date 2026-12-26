@@ -153,9 +153,9 @@ FormData；保存返回完整配置，页面以该返回值作为唯一数据来
 中选择。认证配置仅提交 `login_value`、`type`、`max_attempts`、`failed_attempts`、`lock_time`，
 不透传查询响应中的选项；跨域地址提交 `cross_domain_list` 数组，不另建 `cors_config`。
 
-同文件的 `getPortalCategoryOptions` 通过 Admin `/portal/category/options` 查询 `{ id, name }[]`，
-类型为 `PortalCategoryOption`，供 Workspace 和 System 资源管理共用，不使用 Chat 门户分类接口。
-后台已提供该路由，前端尚未联调。
+上架分类选项由 Workspace 与 System 资源管理的 Application API 各自提供 `getPortalCategoryOptions`，返回 `PortalCategoryOption[]`（`{ id, name }`），不使用 Chat 门户分类接口。
+Workspace 使用 `/workspace/<workspaceId>/application/portal_category/options`，具备上架、下架或编辑上架分类任一权限即可读取；
+System 使用 `/system/resource/application/portal_category/options`，具备资源管理的上架、下架或编辑上架分类任一权限即可读取。
 
 分类管理使用同文件的 Admin `/portal/category` 接口：GET 支持 `name` 模糊搜索，返回完整数组，
 每项包含 `id`、`name`、`sort_order`、`associated_count` 和 `create_time`，类型为 `PortalCategory`。
@@ -544,6 +544,10 @@ Admin 调试接口在 Workspace 及 System 资源管理的 `conversation.ts`，�
 使用各自请求客户端。对话面板由各视图（`view/debug`、`view/chat`、`view/portal`）选择对应 API，不拼 URL。
 Chat 协议及认证接口见 [chat/README.md](chat/README.md)。
 
+正式对话及两种 Admin 调试范围的 `getConversationPage` 均返回含 `records`、`current`、`size` 和 `total` 的分页结果。
+单应用和嵌入对话通过 `ConversationApiAdapter.clear` 调用 `DELETE /v3/application/<applicationId>/chat/clear`，
+仅清空当前用户在该智能体下的历史。调试端仅提供单条删除接口。
+
 历史消息和流式聚合复用 `@/api/types` 的 `ChatContent`，定义在 `types/chat-log.ts`；
 `ChatLogRecord.question` 与 `messages` 使用该内容项类型，扩展字段保留为 `unknown`。
 `paragraph_list` 为 `ChatParagraphSource[]`，后端仅在开启「显示知识来源」或调试、日志时返回；
@@ -800,10 +804,15 @@ System 资源管理的修正内容及添加知识库弹窗查询 `getAllKnowledg
 后端按智能体所属工作空间返回全部文件夹中的知识库；无效智能体返回错误，不回退全系统列表。
 聊天记录与标注接口保留在同一 API 文件；日志详情通过 `LogConversation.chatLogApi` 接收当前范围 API，未传时默认使用 Workspace API。
 
+### 简易智能体设置
+
 简易智能体详情的 `model`、`stt_model`、`tts_model`、`long_term_model` 为模型 ID 响应别名，
 `knowledge_list` 为已关联知识库快照；保存映射到对应的 `*_model_id` 字段（主模型为 `model_id`）。
 语音及长期记忆模型的空 ID 使用 `null`，不提交空 UUID 字符串；简易设置不将详情的 `work_flow`
 回传，避免触发工作流配置提取。
+独立知识库设置使用 `knowledge_id_list` 和 `knowledge_setting`。技能区提交 `skill_knowledge_ids` 和 `skill_knowledge_list`。
+关联列表保留 `id`、`name`、`type` 和 `embedding_model_id`，供回显和向量模型筛选使用。
+技能区字段的持久化与回填需要后端支持。
 
 ### 智能体发布渠道
 

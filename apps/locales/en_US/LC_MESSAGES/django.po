@@ -4328,6 +4328,10 @@ msgid "Unpublish from Portal"
 msgstr "Unpublish from Portal"
 
 #: apps/common/auth/constants/operate_constants.py:85
+msgid "Edit portal categories"
+msgstr "Edit portal categories"
+
+#: apps/common/auth/constants/operate_constants.py:85
 msgid "Password verification"
 msgstr "Password verification"
 
@@ -4426,6 +4430,10 @@ msgstr "Password and confirmation password are inconsistent"
 #: apps/common/constants/exception_code_constants.py:44
 msgid "The nickname is already registered"
 msgstr "The nickname is already registered"
+
+#: apps/common/constants/exception_code_constants.py:46
+msgid "The new password cannot be the same as the default password"
+msgstr "The new password cannot be the same as the default password"
 
 #: apps/common/event/__init__.py:35
 msgid "The download process was interrupted, please try again"
@@ -16837,6 +16845,9 @@ msgstr "Unlink applications from a portal category"
 msgid "All"
 msgstr "All"
 
+msgid "Get workspace portal category options"
+msgstr "Get workspace portal category options"
+
 msgid "Modify application portal categories"
 msgstr "Modify application portal categories"
 
@@ -16857,3 +16868,6 @@ msgstr "Success count"
 
 msgid "Failed count"
 msgstr "Failed count"
+
+msgid "query and image_list cannot both be empty"
+msgstr ""

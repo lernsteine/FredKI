@@ -88,8 +88,15 @@ def hand_node(node, update_tool_map):
 
     if node.get("type") == "search-knowledge-node":
         node.get("properties", {}).get("node_data", {})["knowledge_id_list"] = []
+    if node.get("type") == "knowledge-tool-node":
+        node_data = node.get("properties", {}).get("node_data", {})
+        node_data["knowledge_id_list"] = []
+        node_data["knowledge_list"] = []
     if node.get("type") == "ai-chat-node":
         node_data = node.get("properties", {}).get("node_data", {})
+        # 导入包不包含知识库，与知识库检索节点一致，清空关联
+        node_data["skill_knowledge_ids"] = []
+        node_data["skill_knowledge_list"] = []
         mcp_tool_ids = node_data.get("mcp_tool_ids") or []
         node_data["mcp_tool_ids"] = [update_tool_map.get(tool_id, tool_id) for tool_id in mcp_tool_ids]
         tool_ids = node_data.get("tool_ids") or []
@@ -462,6 +469,9 @@ class KnowledgeWorkflowActionSerializer(serializers.Serializer):
 
         call_back = CallBack(on_next, on_complete)
         work_flow_manage = WorkflowManage(workflow, parameters, WorkflowType.KNOWLEDGE, call_back, get_start_node_fn)
+        # 知识库信息和文档设置字段统一放进 context['global'],对所有类型的数据源起点生效
+        for key, value in (instance.get("knowledge_base") or {}).items():
+            work_flow_manage.write_context("global", key, value)
         stop_heartbeat = start_sync_heartbeat(sync_log_id)
         try:
             WorkflowRunRegistry.register(str(knowledge_action_id), None, work_flow_manage)

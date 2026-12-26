@@ -56,7 +56,9 @@ target_source_node_mapping = {
         "reranker-node": lambda n: [n.get("properties").get("node_data").get("reranker_model_id")],
     },
     "KNOWLEDGE": {
+        "ai-chat-node": lambda n: n.get("properties").get("node_data").get("skill_knowledge_ids"),
         "search-knowledge-node": lambda n: n.get("properties").get("node_data").get("knowledge_id_list"),
+        "knowledge-tool-node": lambda n: n.get("properties").get("node_data").get("knowledge_id_list"),
         "search-document-node": lambda n: n.get("properties").get("node_data").get("knowledge_id_list"),
     },
     "APPLICATION": {
@@ -122,6 +124,11 @@ application_instance_field_call_dict = {
     ],
     "APPLICATION": [
         lambda instance: instance.application_ids or [],
+    ],
+    # 仅简易应用写入这两个字段，工作流应用的知识库从节点收集
+    "KNOWLEDGE": [
+        lambda instance: instance.knowledge_ids or [],
+        lambda instance: instance.skill_knowledge_ids or [],
     ],
     "MODEL": [get_application_config_model_ids],
 }

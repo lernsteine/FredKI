@@ -98,11 +98,12 @@
   `application/application-card/action-dropdown/` 下的 `portal-status-action/` 负责上下架，`edit-portal-category-action/` 负责编辑上架分类。
   两个目录各自包含单项与批量操作，统一从 `action-dropdown/index.ts` 导出。
   上架和编辑分类共用 `application/components/PortalCategoryDialog.vue`，支持多选和搜索，上架时默认不选。
-  弹窗内部在每次打开时加载分类选项，搜索在前端匹配；Action 负责提交。空分类不阻断上架，空选择提交 `category_ids: []`，提交失败保留选择。
+  弹窗在每次打开时通过 Action 传入的范围 API 加载分类选项，加载成功前或失败时禁用提交，避免误清空原有分类；搜索在前端匹配；Action 负责提交。空分类不阻断上架，空选择提交 `category_ids: []`，提交失败保留选择。
   Workspace 与 System 已上架智能体共用 `EditPortalCategoryAction` 编辑分类，从列表行的 `category_ids` 回显到同一弹窗，不单独查询已关联分类；通过传入的范围 API 保存完整分类集合后刷新列表，System 保留当前分页和筛选；清空分类不改变上架状态。
   Workspace 批量上架使用 `BatchPortalUpAction`，沿用现有批量选择，不增加数量上限；打开时固定所选 ID，分类默认不选，提交全部所选 ID 和分类集合。结果使用 toast：全部成功提示已上架数量，存在失败项时提示已上架数量及失败智能体数量，不展示结果弹窗；收到结果后退出批量选择并刷新列表，请求失败保留选择。
   Workspace 批量下架使用 `BatchPortalDownAction`，通过 `MsgConfirm` 确认所选数量后提交全部所选 ID；由后台跳过无需下架的项，结果提示和列表刷新沿用批量上架方式，取消或请求失败保留原选择。
   Workspace 批量编辑分类使用 `BatchEditPortalCategoryAction`，共用分类弹窗，默认不选且不查询当前关联；保存时提交全部所选 ID 和完整分类集合，允许空分类，不新增数量限制或覆盖说明。结果提示和列表刷新沿用批量上架方式，请求失败保留草稿。
+  编辑上架分类使用独立权限：单项入口为 `portalCategory`（Workspace 按智能体 ID、System 全局判定），Workspace 批量入口为 `batchPortalCategory`，与上架、下架权限互不包含。
   未上架时仅 `is_publish` 为 true 才显示并允许上架；已上架时保留下架入口，下架不修改发布状态。
   导出使用二级菜单，包含“导出为 Skills”和“导出智能体”；Skills 当前调用 mock 接口并明确提示
   尚未生成文件，智能体沿用现有文件导出。
@@ -165,14 +166,16 @@ Workspace／System 资源管理范围保存、发布，发布前先保存当前�
 `null`，简易设置不提交详情中的画布或只读字段，保留范围外配置。
 
 知识库、智能体、技能和工具复用公共资源选择弹窗，保留未能查询到的关联 ID；智能体排除自身。
-技能区域复用 AI 对话节点的 `ResourceSetting`，统一选择、移除及 MCP 来源配置；资源 ID 与回显
-快照回写页面草稿，保存时剔除回显快照。详情回填时，有关联智能体 ID 才查询智能体列表，
+知识库设置由页面直接挂载 `SelectKnowledgeDialog` 和 `ButtonKnowledgeSetting`，管理关联知识库、检索参数、无引用处理和问题优化。
+技能区复用 AI 对话节点的 `ResourceSetting`，统一选择、移除及 MCP 来源配置。知识库分组单独使用 `SelectKnowledgeDialog`
+管理关联，随设置提交关联信息并直接用于回显，字段见 [API 文档](../api/API_README.md#简易智能体设置)。
+保存时剔除工具、Skills 和智能体的回显快照。
+详情回填时，有关联智能体 ID 才查询智能体列表，
 有工具、Skills 或 MCP ID 才查询工具列表，用于补全名称和图标。长期记忆使用功能本地 `ButtonLongTermSetting`，沿用工作流的轮次、周期和 Cron 交互，
 直接选择模型与参数，不提供默认模型选项；打开时若未配置模型，选中首个可用模型，
 选项异步返回后同样补选，已有选择不覆盖。简易接口提交具体模型 ID。语音输入直接选择模型，语音播放提供浏览器播放和自定义模型，
 不提供默认语音模型选项；启用后显示自动发送／播放，关闭时清空对应模型，播放恢复浏览器方式。输出思考复用工作流的 `ThinkingSetting`，确认时合并思考字段并保留系统和用户提示词。
-知识库检索、无引用处理和问题优化由功能本地 `ButtonKnowledgeSetting` 维护，按钮与弹窗封装在同一组件，
-弹窗确认只更新页面草稿。模型使用当前范围的共享模型查询和参数接口。系统提示词生成复用
+模型使用当前范围的共享模型查询和参数接口。系统提示词生成复用
 工作流的 `PromptGenerate`，由页面注入 `resourceScope`，使用当前模型与参数生成后回填草稿。
 
 ### 知识库权限
@@ -542,6 +545,8 @@ System 资源管理的修正内容与添加知识库选项仅包含当前智能�
 - 登录页使用 `formEl.validate` 回调和清晰的 LDAP／本地分支，不额外抽象或改写提交控制流程。
   Admin 与 Chat 登录页共用 `login/components/LoginModePanel.vue` 及其账号／扫码登录组件，
   组件不直接引用某个入口的 Store 或 API；接口、回调地址与登录后跳转由页面传入的 `LoginService` 提供。
+- 账号登录组件和两个入口的账户菜单共用[免密登录方式判断](../utils/UTILS_README.md#登录)。
+  默认使用免密登录时，退出后进入登录页携带 `login_mode=manual`，避免立即再次跳转到第三方登录。
 - Admin 与 Chat 登录页通过 `login/dingtalk-client-login.ts` 处理 `client=dingtalk&corpId=...`
   的钉钉客户端免密入口，按需加载 SDK 获取授权码，再调用各入口认证 Store 的
   `loginWithDingTalkClient(code)`；页面统一使用 async／await 完成授权、登录和成功跳转，失败恢复普通登录。
@@ -549,12 +554,20 @@ System 资源管理的修正内容与添加知识库选项仅包含当前智能�
   飞书免登使用同目录 `lark-client-login.ts`，识别 `client=lark&appId=...`，通过 SDK 获取授权码，
   优先 requestAccess，错误码 103 或方法缺失时回退 requestAuthCode，再调用各入口 Store 的
   `loginWithLarkClient(code)`；SDK 不可用、授权失败或超时后恢复普通登录。
-  Admin 登录成功使用替换导航进入默认工作空间首页，由路由守卫按当前用户的工作空间和权限处理后续导航。
+  Admin 登录成功使用替换导航进入工作空间首页，工作空间选择与权限回退见[路由规则](../router/ROUTE_README.md#workspace)。
   Chat 登录成功使用替换导航，优先返回 `redirect` 记录的站内原地址，没有时进入对应场景首页。
+
+### 历史对话列表
+
+单应用、嵌入及工作流调试侧栏与简易调试历史浮层各自使用 `MkInfiniteScroll`，
+由组件发起首页请求并滚动分页，每页 50 条。简易调试首次打开时挂载列表，
+再次打开时刷新首页。单条删除只移除对应会话，保留当前滚动位置。
+清空历史使用[各入口的对话接口](../api/API_README.md#对话接口)，调试端先查齐会话 ID 再逐条删除。
 
 ### 正式对话与门户
 
-Chat／Portal 的历史侧栏首次查询使用列表骨架；`ReverseInfiniteScroll` 在正在加载且没有消息时
+单应用历史侧栏使用 `MkInfiniteScroll` 自带的加载提示，门户历史侧栏首次查询使用列表骨架。
+`ReverseInfiniteScroll` 在正在加载且没有消息时
 统一展示默认文本骨架，适用于对话、分享记录及日志详情。新建对话、流式生成与向上加载历史
 不使用骨架；骨架不参与消息计数和历史分页。
 
@@ -565,7 +578,8 @@ Chat／Portal 的历史侧栏首次查询使用列表骨架；`ReverseInfiniteSc
 
 - Chat／Portal 页面以 auth token 为面板 key，token 变化重建并加载用户档案；路由认证见路由文档。
   会话装配在 conversation-panel，列表 Store 不感知 Router；门户复用 chat 装配，保留各智能体最近会话分组。
-  账户菜单位于 `conversation-panel/left-sidebar/account-menu/index.vue`，单应用与门户共用；调用 Chat Auth Store 的 `logout()`，接口成功后清理当前场景并重新导航；认证由守卫接管。
+  账户菜单位于 `conversation-panel/left-sidebar/account-menu/index.vue`，单应用与门户共用。
+  退出时先返回当前场景首页，再调用 Chat Auth Store 的 `logout()`，成功后进入对应登录页，避免以匿名身份请求上一用户的会话。
   同目录的 `UserPwdDialog.vue` 修改当前对话用户密码，`ApiKeyDialog.vue` 展示门户地址及用户唯一 API Key，支持复制完整密钥和重新生成；密钥在界面中仅显示末四位。
   `ShareHistoryDrawer.vue` 展示当前用户的分享记录，支持按摘要搜索、滚动分页、打开分享页、复制和删除链接。单应用查询当前智能体，门户可切换智能体，未选定时默认展示首个可用智能体的分享记录。
   门户首页默认进入全部智能体列表，不自动选择智能体；没有当前智能体时不查询其信息／会话、禁用输入，无可用智能体显示空态。

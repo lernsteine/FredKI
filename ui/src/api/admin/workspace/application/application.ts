@@ -72,7 +72,6 @@ const exportApplicationSkills = (applicationId: string, applicationName: string,
   return getExportFile(`${applicationName}.zip`, `${getPrefix()}/${applicationId}/export_skills`, baseUrl ? { base_url: baseUrl } : undefined)
 }
 
-// TODO：接口待联调 xinxinwu
 /** 工作空间智能体上架到门户（仅已发布可上架）。 */
 const putApplicationPortalUp = (applicationId: string, payload: ApplicationPortalCategoryPayload) =>
   put<ApplicationPortalCategoryPayload, ApplicationDetail>(`${getPrefix()}/${applicationId}/portal_up`, payload)
@@ -81,7 +80,9 @@ const putApplicationPortalUp = (applicationId: string, payload: ApplicationPorta
 const putApplicationPortalDown = (applicationId: string) =>
   put<Record<string, never>, ApplicationDetail>(`${getPrefix()}/${applicationId}/portal_down`)
 
-// TODO：接口待联调 xinxinwu
+/** 获取当前工作空间可选的门户分类。 */
+const getPortalCategoryOptions = () => get<PortalCategoryOption[]>(`${getPrefix()}/portal_category/options`)
+
 /** 单个编辑工作空间智能体上架分类。 */
 const putApplicationPortalCategories = (applicationId: string, payload: ApplicationPortalCategoryPayload) =>
   put<ApplicationPortalCategoryPayload, PortalCategoryOption[]>(`${getPrefix()}/${applicationId}/portal_category`, payload)
@@ -160,6 +161,7 @@ export default {
   exportApplicationSkills,
   putApplicationPortalUp,
   putApplicationPortalDown,
+  getPortalCategoryOptions,
   putApplicationPortalCategories,
   putBatchApplicationPortalUp,
   putBatchApplicationPortalDown,
