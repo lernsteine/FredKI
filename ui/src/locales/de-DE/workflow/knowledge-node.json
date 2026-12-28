@@ -1,18 +1,18 @@
 {
   "searchKnowledge": {
-    "label": "Wissenssuche",
-    "description": "Passende Abschnitte aus Wissensdatenbanken abrufen",
+    "label": "Wissensabruf",
+    "description": "Relevante Abschnitte aus Wissensdatenbanken abrufen",
     "image": {
-      "label": "Bilder durchsuchen",
-      "placeholder": "Bilder für die Suche auswählen"
+      "label": "Bilder suchen",
+      "placeholder": "Suchbilder auswählen"
     },
-    "segmentList": "Liste der gefundenen Abschnitte",
+    "segmentList": "Liste der abgerufenen Abschnitte",
     "directAnswerSegments": "Abschnitte für direkte Antworten",
-    "result": "Suchergebnisse",
+    "result": "Abruf-Ergebnisse",
     "directAnswerContent": "Abschnittsinhalt für direkte Antworten"
   },
   "searchDocument": {
-    "label": "Dokumentsuche nach Tags",
+    "label": "Dokument-Tag-Abruf",
     "description": "Dokumente nach Tags filtern",
     "searchMode": {
       "label": "Sucheinstellungen",
@@ -25,56 +25,79 @@
       "placeholder": "Wert oder Variable"
     }
   },
+  "knowledgeTool": {
+    "label": "Wissens-Werkzeug",
+    "description": "Das angegebene Wissens-Werkzeug aufrufen, um Abschnittsinhalte und Kontext zu suchen oder zu lesen",
+    "function": {
+      "label": "Werkzeug",
+      "searchKnowledge": "Vektorsuche (search_knowledge)",
+      "searchKeywords": "Volltextsuche (search_keywords)",
+      "readParagraph": "Abschnitt lesen (read_paragraph)",
+      "readContext": "Kontext lesen (read_context)"
+    },
+    "params": {
+      "query": "Eine vollständige Suchfrage. Geben Sie diese oder image_list an; sind beide leer, wird nur ein Hinweis zurückgegeben",
+      "imageList": "Bild-file_id oder ein JSON-Array davon. Sie können auch eine Bildliste referenzieren. Maximal 10 Bilder; das Embedding-Modell muss Bilder unterstützen",
+      "keywords": "Exakte Stichwörter, durch Leerzeichen getrennt",
+      "limit": "Anzahl der zurückzugebenden Abschnitte, 1–10",
+      "offset": "Anzahl der zu überspringenden Abschnitte (für Paging)",
+      "paragraphId": "Abschnitts-ID. Sie können auch einen Abschnitt oder eine Abschnittsliste referenzieren; bei einer Liste wird der erste Abschnitt verwendet",
+      "startLine": "Erste zu lesende Zeile, beginnend bei 1",
+      "lineCount": "Maximale Anzahl zu lesender Zeilen, 1–200",
+      "before": "Anzahl vorhergehender Abschnitte, 0–5",
+      "after": "Anzahl nachfolgender Abschnitte, 0–5"
+    }
+  },
   "documentExtract": {
-    "label": "Inhalt aus Dokumenten extrahieren",
-    "description": "Dokumente in strukturierte Inhalte umwandeln",
+    "label": "Dokumentinhalte extrahieren",
+    "description": "Dokumente in strukturierte Inhalte parsen",
     "content": "Dokumentinhalt"
   },
   "reranker": {
-    "label": "Rerank aus mehreren Quellen",
-    "description": "Suchergebnisse aus mehreren Wissensdatenbanken neu sortieren",
+    "label": "Multi-Quellen-Rerank",
+    "description": "Abruf-Ergebnisse aus mehreren Wissensdatenbanken neu bewerten",
     "content": {
-      "label": "Neu zu sortierender Inhalt",
-      "placeholder": "Neu zu sortierenden Inhalt auswählen",
-      "requiredMessage": "Neu zu sortierender Inhalt ist erforderlich"
+      "label": "Zu bewertender Inhalt",
+      "placeholder": "Zu bewertenden Inhalt auswählen",
+      "requiredMessage": "Zu bewertender Inhalt ist erforderlich"
     },
     "score": {
-      "label": "Bewertung höher als",
-      "description": "Je höher die Bewertung, desto stärker die Relevanz."
+      "label": "Score höher als",
+      "description": "Je höher der Score, desto stärker die Relevanz."
     },
-    "resultList": "Liste der neu sortierten Ergebnisse",
-    "result": "Neu sortierte Ergebnisse",
+    "resultList": "Liste der neu bewerteten Ergebnisse",
+    "result": "Neu bewertete Ergebnisse",
     "directAnswerSegments": "Abschnitte für direkte Antworten",
-    "maxReferenceCharacters": "Maximale Zeichen für Verweise"
+    "maxReferenceCharacters": "Maximale Referenzzeichen"
   },
   "documentSplit": {
-    "label": "Dokumente in Abschnitte teilen",
-    "description": "Eingegebenen Dokumentinhalt nach der Teilungsstrategie in eine Liste von Abschnitten aufteilen",
+    "label": "Dokumentsegmentierung",
+    "description": "Eingabedokumentinhalt anhand der Segmentierungsstrategie in eine Liste von Abschnitten aufteilen",
     "strategy": {
-      "label": "Teilungsstrategie",
-      "placeholder": "Teilungsstrategie auswählen",
-      "requiredMessage": "Teilungsstrategie ist erforderlich"
+      "label": "Segmentierungsstrategie",
+      "placeholder": "Segmentierungsstrategie auswählen",
+      "requiredMessage": "Segmentierungsstrategie ist erforderlich"
     },
     "childChunkLength": {
-      "label": "Länge der Teilabschnitte",
-      "description": "Balance zwischen Suchgenauigkeit und Trefferquote",
-      "tooShortHint": "Zu kurze Abschnitte vermeiden: Unter 50 Zeichen kann der Sinn zerfallen und zu wenig Kontext für die Anfrage bleiben",
-      "tooLongHint": "Zu lange Abschnitte vermeiden: Über 500 Zeichen können überflüssige Informationen enthalten, die Suchgenauigkeit senken und mehr Speicher und Rechenleistung benötigen"
+      "label": "Unter-Chunk-Länge",
+      "description": "Abrufgenauigkeit und Recall-Effizienz ausbalancieren",
+      "tooShortHint": "Zu kurze Chunks vermeiden: Weniger als 50 Zeichen können die Bedeutung zerstückeln und zu wenig Kontext für die Abfrageabsicht lassen",
+      "tooLongHint": "Zu lange Chunks vermeiden: Mehr als 500 Zeichen können redundante Informationen hinzufügen, die Abrufgenauigkeit verringern und mehr Speicher- sowie Rechenressourcen benötigen"
     },
-    "titleAsQuestion": "Abschnittstitel als verwandte Frage des Abschnitts verwenden",
-    "documentNameAsQuestion": "Dokumentnamen als verwandte Frage des Abschnitts verwenden",
+    "titleAsQuestion": "Abschnittstitel als verwandte Frage für den Abschnitt verwenden",
+    "documentNameAsQuestion": "Dokumentnamen als verwandte Frage für den Abschnitt verwenden",
     "segmentList": "Abschnittsliste"
   },
   "localFile": {
     "label": "Lokale Dateien",
-    "description": "Lokale Dokumente hochladen und eine Dokumentliste ausgeben. Mit dem Knoten „Inhalt aus Dokumenten extrahieren“ deren Inhalt auslesen",
+    "description": "Lokale Dokumente hochladen und eine Dokumentliste ausgeben. Verwenden Sie den Knoten „Dokumentinhalte extrahieren“, um deren Inhalte zu parsen",
     "format": {
       "label": "Dateiformate",
       "placeholder": "Dateiformate auswählen",
-      "requiredMessage": "Auswahl der Dateiformate ist erforderlich"
+      "requiredMessage": "Auswahl des Dateiformats ist erforderlich"
     },
     "fileCount": {
-      "label": "Max. Dateien pro Upload"
+      "label": "Maximale Dateien pro Upload"
     },
     "fileSize": {
       "label": "Maximale Größe pro Datei"
@@ -83,12 +106,12 @@
   },
   "webSource": {
     "label": "Website",
-    "description": "Webdaten ab einer Start-URL einlesen und Dokumente mit Inhalt ausgeben, ein Dokument pro URL",
+    "description": "Webdaten von einer Root-URL crawlen und Dokumente mit Inhalt ausgeben, ein Dokument pro URL",
     "noConfiguration": "Keine Konfigurationsoptionen"
   },
   "knowledgeWrite": {
-    "label": "In Wissensdatenbank schreiben",
-    "description": "Eingegebene Abschnitte in die aktuelle Wissensdatenbank schreiben und Embeddings erzeugen",
+    "label": "In Wissen schreiben",
+    "description": "Die eingegebenen Abschnitte in das aktuelle Wissen schreiben und Embeddings erzeugen",
     "content": "Geschriebener Inhalt"
   }
 }
