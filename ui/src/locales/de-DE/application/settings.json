@@ -2,74 +2,75 @@
   "settings": {
     "model": "Modelleinstellungen",
     "advanced": "Erweiterte Einstellungen",
-    "unsavedMessage": "Es gibt ungespeicherte Änderungen. Speichern Sie, damit sie beim Debuggen gelten."
+    "unsavedMessage": "Einstellungen haben ungespeicherte Änderungen. Speichern Sie sie, damit sie beim Debuggen angewendet werden."
   },
   "prompt": {
-    "systemPlaceholder": "System-Prompt. Sie können diese Systemvariablen nutzen: {data} enthält die aus der Wissensdatenbank gefundenen Abschnitte; {question} ist die Frage des Benutzers; {memory} enthält das Benutzergedächtnis, wenn das Langzeitgedächtnis aktiviert ist.",
-    "userPlaceholder": "Benutzer-Prompt. Sie können diese Systemvariablen nutzen: {data} enthält die aus der Wissensdatenbank gefundenen Abschnitte; {question} ist die Frage des Benutzers.",
-    "userDefaultValue": "Bekannte Informationen: {data}\nFrage des Benutzers: {question}\nAnforderungen an die Antwort:\n- Beantworte die Frage des Benutzers auf Deutsch",
-    "references": "Mit Wissensverweisen",
-    "noReferences": "Ohne Wissensverweise"
+    "systemPlaceholder": "System-Prompt. Sie können diese Systemvariablen referenzieren: {data} enthält aus dem Wissen abgerufene Abschnitte; {question} ist die Frage des Benutzers; {memory} enthält das Benutzergedächtnis, nachdem das Langzeitgedächtnis aktiviert wurde.",
+    "userPlaceholder": "Benutzer-Prompt. Sie können diese Systemvariablen referenzieren: {data} enthält aus dem Wissen abgerufene Abschnitte; {question} ist die Frage des Benutzers.",
+    "userDefaultValue": "Bekannte Informationen: {data}\nBenutzerfrage: {question}\nAntwortanforderungen:\n- Beantworten Sie die Frage des Benutzers auf Deutsch",
+    "references": "Mit Wissensreferenzen",
+    "noReferences": "Ohne Wissensreferenzen"
   },
   "knowledgeSetting": {
-    "empty": "Passendes Wissen erscheint hier",
+    "empty": "Zugehöriges Wissen erscheint hier",
     "noReferences": {
-      "label": "Wenn keine Wissensabschnitte gefunden werden",
-      "askAI": "KI weiter fragen",
-      "designatedAnswer": "Festgelegte Antwort",
+      "label": "Wenn keine Wissensabschnitte referenziert werden",
+      "askAI": "Weiter die KI fragen",
+      "designatedAnswer": "Vorgegebene Antwort",
       "defaultValue": "Hallo, ich bin der XXX-Assistent. Mein Wissen umfasst nur das Produkt XXX. Bitte formulieren Sie Ihre Frage neu.",
       "requiredMessage": "Antwort ist erforderlich"
     },
     "problemOptimization": {
-      "label": "Frageoptimierung",
-      "defaultValue": "Der Text in () ist die Frage des Benutzers. Leite aus dem Gesprächskontext die eigentlich gemeinte Frage ab ({question}). Gib genau eine vollständige Frage in {dataTags}-Tags aus."
+      "label": "Fragenoptimierung",
+      "defaultValue": "Der Text in () ist die Frage des Benutzers. Nutzen Sie den Gesprächskontext, um die beabsichtigte Frage des Benutzers abzuleiten ({question}). Geben Sie eine vollständige Frage aus, eingeschlossen in {dataTags}-Tags."
     }
   },
   "skills": {
     "label": "Skills",
-    "outputExecution": "Ausführungsablauf anzeigen"
+    "aiKnowledgeRetrieval": "KI-Wissensabruf",
+    "outputExecution": "Ausführungsprozess anzeigen"
   },
   "prologue": {
-    "label": "Begrüßungstext",
-    "defaultValue": "Hallo, ich bin der XXX-Assistent. Sie können mir Fragen zur Nutzung von XXX stellen.\n- Was sind die wichtigsten Funktionen von XXX?\n- Was kostet XXX?\n- Ich möchte mit einem Menschen sprechen"
+    "label": "Prolog",
+    "defaultValue": "Hallo, ich bin der XXX-Assistent. Sie können mich Fragen zur Nutzung von XXX stellen.\n- Was sind die wichtigsten Funktionen von XXX?\n- Wie ist die Preisgestaltung von XXX?\n- Ich möchte mit einem menschlichen Mitarbeiter sprechen"
   },
   "longTermMemory": {
     "label": "Langzeitgedächtnis",
-    "title": "Einstellungen des Langzeitgedächtnisses",
-    "description": "Wenn aktiviert, werden neue Unterhaltungen ab diesem Zeitpunkt aufgezeichnet und regelmäßig zu einem Gedächtnis zusammengefasst. Nutzen Sie die Variable {memory} im System-Prompt, um darauf zuzugreifen. Beim Deaktivieren wird das Langzeitgedächtnis der Chat-Benutzer gelöscht. Beim erneuten Aktivieren werden Unterhaltungen ab dann wieder gesammelt.",
+    "title": "Einstellungen für das Langzeitgedächtnis",
+    "description": "Wenn aktiviert, werden neue Unterhaltungen ab diesem Zeitpunkt aufgezeichnet und regelmäßig zu Erinnerungen zusammengefasst. Verwenden Sie die Variable {memory} im System-Prompt, um darauf zuzugreifen. Das Deaktivieren löscht das Langzeitgedächtnis der Chat-Benutzer. Beim erneuten Aktivieren werden Unterhaltungen ab diesem Zeitpunkt wieder gesammelt.",
     "model": {
       "placeholder": "Modell für das Langzeitgedächtnis auswählen",
       "requiredMessage": "Modell für das Langzeitgedächtnis ist erforderlich"
     },
     "trigger": {
-      "label": "Auslöseart",
-      "requiredMessage": "Auslöseart ist erforderlich",
-      "rounds": "Nach Gesprächsrunden",
-      "roundsDescription": "Nach N Runden werden diese N Gesprächsrunden automatisch zu einem Gedächtnis zusammengefasst.",
+      "label": "Auslösemethode",
+      "requiredMessage": "Auslösemethode ist erforderlich",
+      "rounds": "Rundenbasierter Auslöser",
+      "roundsDescription": "Nach N Runden werden diese N Gesprächsrunden automatisch zusammengefasst, um Erinnerungen zu erzeugen.",
       "scheduled": "Zeitgesteuerter Auslöser",
-      "scheduledDescription": "Zum geplanten Zeitpunkt werden alle Unterhaltungen des Zeitraums automatisch zu einem Gedächtnis zusammengefasst."
+      "scheduledDescription": "Zum geplanten Zeitpunkt werden alle Unterhaltungen im Zeitraum automatisch zusammengefasst, um Erinnerungen zu erzeugen."
     },
     "rounds": {
       "label": "Auslöseintervall",
-      "invalidMessage": "Ganze Zahl von Runden zwischen 5 und 100 eingeben"
+      "invalidMessage": "Geben Sie eine ganze Zahl zwischen 5 und 100 Runden ein"
     },
     "period": {
-      "label": "Zeitplan",
-      "placeholder": "Zeitplan auswählen",
-      "requiredMessage": "Zeitplan ist erforderlich"
+      "label": "Auslösezeitplan",
+      "placeholder": "Auslösezeitplan auswählen",
+      "requiredMessage": "Auslösezeitplan ist erforderlich"
     }
   },
   "fileUpload": {
     "label": "Datei-Upload",
-    "title": "Einstellungen für Datei-Upload",
-    "description": "Wenn aktiviert, erscheint auf der Chatseite eine Schaltfläche zum Hochladen von Dateien.",
+    "title": "Einstellungen für den Datei-Upload",
+    "description": "Wenn aktiviert, erscheint auf der Chat-Seite eine Schaltfläche zum Hochladen von Dateien.",
     "method": {
-      "label": "Upload-Art",
-      "local": "Lokal hochladen",
-      "url": "Upload per URL",
-      "requiredMessage": "Mindestens eine Upload-Art ist erforderlich"
+      "label": "Upload-Methode",
+      "local": "Lokaler Upload",
+      "url": "URL-Upload",
+      "requiredMessage": "Mindestens eine Upload-Methode ist erforderlich"
     },
-    "maxFiles": "Max. Dateien pro Upload",
+    "maxFiles": "Maximale Dateien pro Upload",
     "fileSize": "Maximale Größe pro Datei",
     "allowedTypes": "Erlaubte Dateitypen"
   },
@@ -77,17 +78,17 @@
     "label": "Spracheingabe",
     "autoSend": "Automatisch senden",
     "model": {
-      "placeholder": "Modell für Spracherkennung auswählen",
-      "requiredMessage": "Modell für Spracherkennung ist erforderlich"
+      "placeholder": "Speech-to-Text-Modell auswählen",
+      "requiredMessage": "Speech-to-Text-Modell ist erforderlich"
     }
   },
   "speechPlayback": {
-    "label": "Sprachwiedergabe",
-    "autoPlay": "Automatisch abspielen",
-    "browser": "Wiedergabe im Browser (kostenlos)",
+    "label": "Sprachausgabe",
+    "autoPlay": "Automatische Wiedergabe",
+    "browser": "Browser-Wiedergabe (kostenlos)",
     "model": {
-      "placeholder": "Modell für Sprachausgabe auswählen",
-      "requiredMessage": "Modell für Sprachausgabe ist erforderlich"
+      "placeholder": "Text-to-Speech-Modell auswählen",
+      "requiredMessage": "Text-to-Speech-Modell ist erforderlich"
     }
   }
 }
