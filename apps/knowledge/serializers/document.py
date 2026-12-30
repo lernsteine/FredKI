@@ -115,7 +115,7 @@ from knowledge.task.embedding import (
     tokenize_by_document,
     update_embedding_knowledge_id,
 )
-from knowledge.task.generate import generate_related_by_document_id
+from knowledge.task.generate import fail_generation_dispatch, generate_related_by_document_id
 from knowledge.web_assets import internalize_web_images
 from maxkb.const import PROJECT_DIR
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
@@ -1475,6 +1475,15 @@ class DocumentSerializers(serializers.Serializer):
             return knowledge, source_files
 
         def parse_qa_file(self, file, source_file_id=None):
+            get_buffer = FileBufferHandle().get_buffer
+            for parse_qa_handle in parse_qa_handle_list:
+                if parse_qa_handle.support(file, get_buffer):
+                    documents = parse_qa_handle.handle(file, get_buffer, self.save_image)
+                    break
+            else:
+                raise AppApiException(500, _("Unsupported file format"))
+
+            # 解析成功后再保存直传的源文件，避免无效压缩包留在知识库中。
             if source_file_id is None:
                 source_file_id = uuid.uuid7()
                 source_file = File(
@@ -1484,18 +1493,11 @@ class DocumentSerializers(serializers.Serializer):
                     source_id=self.data.get("knowledge_id"),
                     meta={},
                 )
-                source_file.save(file.read())
-                file.seek(0)
-
-            get_buffer = FileBufferHandle().get_buffer
-            for parse_qa_handle in parse_qa_handle_list:
-                if parse_qa_handle.support(file, get_buffer):
-                    documents = parse_qa_handle.handle(file, get_buffer, self.save_image)
-                    for doc in documents:
-                        doc["name"] = imported_document_name(doc["name"])
-                        doc["source_file_id"] = source_file_id
-                    return documents
-            raise AppApiException(500, _("Unsupported file format"))
+                source_file.save(get_buffer(file))
+            for doc in documents:
+                doc["name"] = imported_document_name(doc["name"])
+                doc["source_file_id"] = source_file_id
+            return documents
 
         def parse_table_file(self, file, source_file_id=None):
             if source_file_id is None:
@@ -2110,18 +2112,27 @@ class DocumentSerializers(serializers.Serializer):
             ListenerManagement.get_aggregation_document_status_by_query_set(
                 QuerySet(Document).filter(id__in=document_id_list)
             )()
-            try:
-                for document_id in document_id_list:
+            failed = False
+            for document_id in document_id_list:
+                try:
                     generate_related_by_document_id.delay(
                         document_id,
                         data["model_id"],
                         data["model_params_setting"],
                         data["prompt"],
-                        state_list,
+                        [State.PENDING.value],
                         knowledge_id=self.data["knowledge_id"],
                     )
-            except AlreadyQueued:
-                pass
+                except AlreadyQueued:
+                    continue
+                except Exception:
+                    fail_generation_dispatch(self.data["knowledge_id"], document_id)
+                    failed = True
+            if failed:
+                raise AppApiException(
+                    500,
+                    _("Some documents could not be queued for question generation. Please retry the failed documents."),
+                )
 
     class Tags(TagSerializers.Query):
         document_id = serializers.UUIDField(required=True, label=_("document id"))

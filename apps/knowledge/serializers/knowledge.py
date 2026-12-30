@@ -455,6 +455,7 @@ class KnowledgeSerializer(serializers.Serializer):
             except AlreadyQueued:
                 raise AppApiException(500, _("The task is being executed, please do not send it repeatedly."))
 
+        @transaction.atomic
         def generate_related(self, instance: Dict, with_valid=True):
             if with_valid:
                 self.is_valid(raise_exception=True)
@@ -478,10 +479,15 @@ class KnowledgeSerializer(serializers.Serializer):
             ListenerManagement.get_aggregation_document_status_by_knowledge_id(knowledge_id)()
             try:
                 generate_related_by_knowledge_id.delay(
-                    knowledge_id, data["model_id"], data["model_params_setting"], data["prompt"], state_list
+                    # 目标分段已从原始筛选状态切换到待处理。
+                    knowledge_id,
+                    data["model_id"],
+                    data["model_params_setting"],
+                    data["prompt"],
+                    [State.PENDING.value],
                 )
             except AlreadyQueued:
-                raise AppApiException(500, _("Failed to send the vectorization task, please try again later!"))
+                raise AppApiException(500, _("The task is being executed, please do not send it repeatedly."))
 
         def list_application(self, with_valid=True):
             if with_valid:
@@ -1453,7 +1459,12 @@ class KnowledgeSerializer(serializers.Serializer):
                 str(document.id)
                 for document in QuerySet(Document).filter(knowledge_id=data.get("knowledge_id"), is_active=False)
             ]
-            model = get_embedding_model_by_knowledge_id(data.get("knowledge_id"))
+            search_mode = SearchMode(data["search_mode"])
+            model = (
+                get_embedding_model_by_knowledge_id(data["knowledge_id"])
+                if search_mode != SearchMode.keywords
+                else None
+            )
             image_items = data.get("image_list") or []
             if image_items and not model.supports_image_embedding():
                 raise AppApiException(500, _("The current embedding model does not support image embedding"))
@@ -1465,7 +1476,7 @@ class KnowledgeSerializer(serializers.Serializer):
                 exclude_document_id_list,
                 data.get("top_number"),
                 data.get("similarity"),
-                SearchMode(data.get("search_mode")),
+                search_mode,
                 model,
                 image_inputs,
             )

@@ -13,6 +13,27 @@ from knowledge.vector.pg_vector import BlendSearch, EmbeddingSearch, KeywordsSea
 
 
 class VectorSearchMetadataTests(SimpleTestCase):
+    @patch("knowledge.serializers.knowledge.list_paragraph", return_value=[])
+    @patch("knowledge.serializers.knowledge.get_embedding_model_by_knowledge_id")
+    @patch("knowledge.serializers.knowledge.QuerySet")
+    @patch("knowledge.serializers.knowledge.VectorStore.get_embedding_vector")
+    def test_keyword_hit_test_does_not_load_an_embedding_model(self, get_vector, _query_set, get_model, _paragraphs):
+        vector = get_vector.return_value
+        vector.hit_test.return_value = []
+        result = KnowledgeSerializer.HitTest(
+            data={
+                "workspace_id": "default",
+                "knowledge_id": "00000000-0000-0000-0000-000000000001",
+                "query_text": "chart",
+                "top_number": 5,
+                "similarity": 0.6,
+                "search_mode": "keywords",
+            }
+        ).hit_test()
+        self.assertEqual(result, [])
+        get_model.assert_not_called()
+        self.assertEqual(vector.hit_test.call_args.args[5:7], (SearchMode.keywords, None))
+
     @patch("knowledge.vector.pg_fulltext.select_list")
     @patch("knowledge.vector.pg_vector.select_list")
     @patch("knowledge.vector.pg_vector.generate_sql_by_query_dict", return_value=("SELECT", []))
@@ -134,6 +155,7 @@ class VectorSearchMetadataTests(SimpleTestCase):
                 with (
                     self.subTest(vector=type(vector).__name__, mode=mode),
                     patch("knowledge.vector.pg_vector.QuerySet"),
+                    patch("knowledge.vector.pg_vector.prepare_text_query", return_value=("chart", ["chart"])),
                     patch.object(MilvusVector, "_has_collection", return_value=False),
                     patch("knowledge.vector.pg_fulltext.select_list", side_effect=lambda *args: [dict(sql_rows[0])]),
                     patch("knowledge.vector.milvus_vector.text_rank_by_ids", return_value={}),
